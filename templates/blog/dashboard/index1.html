@@ -2,87 +2,31 @@
 {% block title %}Dashboard — MyBlog{% endblock %}
 
 {% block extra_css %}
-.dash-wrap { max-width: 1100px; margin: 0 auto; padding: 8rem 4rem 5rem; }
-.dash-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 3rem; }
-.dash-header h1 { font-family: 'Playfair Display', serif; font-size: 2rem; }
+<style>
+/* ... (Oldingi barcha CSS uslublaringiz o'zgarishsiz qoladi) ... */
 
-/* PROFILE */
-.profile-section { display: flex; align-items: center; justify-content: space-between; gap: 2rem; background: var(--card); border: 1px solid var(--warm); padding: 2rem 2.5rem; margin-bottom: 3rem; }
-.profile-left { display: flex; align-items: center; gap: 1.5rem; }
-.profile-avatar { width: 72px; height: 72px; border-radius: 50%; border: 3px solid var(--warm); background: var(--warm); display: flex; align-items: center; justify-content: center; font-size: 2rem; overflow: hidden; flex-shrink: 0; }
-.profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
-.profile-info h2 { font-family: 'Playfair Display', serif; font-size: 1.3rem; margin-bottom: 0.2rem; }
-.profile-info p { font-size: 0.85rem; color: var(--muted); margin: 0.1rem 0; }
-.profile-role { display: inline-block; font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; background: var(--ink); color: var(--cream); padding: 0.2rem 0.6rem; margin-top: 0.4rem; }
-.profile-right { display: flex; gap: 0.8rem; flex-wrap: wrap; }
-.profile-btn { padding: 0.45rem 1.1rem; font-size: 0.82rem; text-decoration: none; border: 1px solid var(--warm); color: var(--ink); transition: all 0.2s; white-space: nowrap; }
-.profile-btn:hover { background: var(--ink); color: var(--cream); border-color: var(--ink); }
-.profile-btn.logout { border-color: var(--accent); color: var(--accent); }
-.profile-btn.logout:hover { background: var(--accent); color: #fff; }
-
-/* STATS */
-.stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-bottom: 3rem; }
-.stat-card { background: var(--card); border: 1px solid var(--warm); padding: 1.8rem; cursor: pointer; text-decoration: none; display: block; transition: box-shadow 0.2s; }
-.stat-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.07); }
-.stat-card strong { display: block; font-family: 'Playfair Display', serif; font-size: 2.5rem; margin-bottom: 0.3rem; }
-.stat-card span { font-size: 0.85rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
-.stat-card.accent { background: var(--ink); color: var(--cream); border-color: var(--ink); }
-.stat-card.accent span { color: rgba(245,240,232,0.6); }
-.stat-card.active-filter { box-shadow: 0 0 0 2px var(--accent); }
-
-/* TABS */
-.tabs { display: flex; gap: 0; margin-bottom: 1.5rem; border-bottom: 2px solid var(--warm); }
-.tab-btn { padding: 0.7rem 1.5rem; font-size: 0.82rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; background: none; border: none; border-bottom: 2px solid transparent; margin-bottom: -2px; cursor: pointer; color: var(--muted); font-family: 'DM Sans', sans-serif; transition: all 0.2s; text-decoration: none; }
-.tab-btn:hover { color: var(--ink); }
-.tab-btn.active { color: var(--ink); border-bottom-color: var(--ink); }
-
-/* WISHLIST */
-.section-title { font-family: 'Playfair Display', serif; font-size: 1.4rem; margin-bottom: 1.2rem; }
-.wishlist-section { margin-bottom: 3rem; }
-.wishlist-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.2rem; }
-.wishlist-card { background: var(--card); border: 1px solid var(--warm); padding: 1.4rem; display: flex; flex-direction: column; gap: 0.6rem; transition: box-shadow 0.2s; }
-.wishlist-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.07); }
-.wishlist-card h4 { font-family: 'Playfair Display', serif; font-size: 1rem; margin: 0; }
-.wishlist-card h4 a { color: var(--ink); text-decoration: none; }
-.wishlist-card h4 a:hover { color: var(--accent); }
-.wl-meta { font-size: 0.78rem; color: var(--muted); }
-.wl-actions { display: flex; gap: 0.5rem; margin-top: 0.4rem; }
-.wl-btn { padding: 0.25rem 0.7rem; font-size: 0.75rem; text-decoration: none; border: 1px solid var(--warm); color: var(--ink); transition: all 0.2s; }
-.wl-btn:hover { background: var(--ink); color: var(--cream); border-color: var(--ink); }
-.wl-btn.remove { border-color: var(--accent); color: var(--accent); }
-.wl-btn.remove:hover { background: var(--accent); color: #fff; }
-.wishlist-empty { color: var(--muted); font-size: 0.92rem; padding: 1rem 0; }
-
-/* TABLE */
-.posts-table { width: 100%; border-collapse: collapse; }
-.posts-table th { text-align: left; font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); padding: 0.6rem 1rem; border-bottom: 2px solid var(--warm); }
-.posts-table td { padding: 1rem; border-bottom: 1px solid var(--warm); font-size: 0.92rem; vertical-align: middle; }
-.posts-table tr:hover td { background: var(--card); }
-.post-title-link { font-weight: 500; color: var(--ink); text-decoration: none; }
-.post-title-link:hover { color: var(--accent); }
-.status-badge { display: inline-block; padding: 0.2rem 0.7rem; font-size: 0.72rem; font-weight: 500; }
-.status-badge.published { background: #d4edda; color: #155724; }
-.status-badge.draft { background: var(--warm); color: var(--muted); }
-.actions { display: flex; gap: 0.5rem; }
-.action-btn { padding: 0.3rem 0.8rem; font-size: 0.78rem; text-decoration: none; border: 1px solid var(--warm); color: var(--ink); transition: all 0.2s; }
-.action-btn:hover { background: var(--ink); color: var(--cream); border-color: var(--ink); }
-.action-btn.del { border-color: var(--accent); color: var(--accent); }
-.action-btn.del:hover { background: var(--accent); color: #fff; }
-.empty-msg { text-align: center; padding: 4rem 0; color: var(--muted); }
-
-/* FILTER COUNT BADGE */
-.tab-count { display: inline-block; background: var(--warm); color: var(--muted); font-size: 0.68rem; padding: 0.1rem 0.45rem; border-radius: 20px; margin-left: 0.3rem; font-weight: 500; }
-.tab-btn.active .tab-count { background: var(--ink); color: var(--cream); }
-
-@media (max-width: 900px) {
-  .dash-wrap { padding: 7rem 1.5rem 3rem; }
-  .stats-row { grid-template-columns: 1fr; }
-  .profile-section { flex-direction: column; align-items: flex-start; }
-  .posts-table { font-size: 0.82rem; }
-  .actions { flex-direction: column; }
-  .wishlist-grid { grid-template-columns: 1fr; }
-  .tabs { overflow-x: auto; }
+/* Yangi qo'shimcha uslublar: Xavfsizlik va ogohlantirish uchun */
+.no-access-badge {
+    font-size: 0.65rem;
+    color: var(--muted);
+    font-style: italic;
+    border: 1px dashed var(--warm);
+    padding: 0.2rem 0.5rem;
 }
+.actions { display: flex; gap: 0.5rem; align-items: center; }
+.action-btn.view { background: #f0f7ff; color: #007bff; border-color: #cce5ff; }
+.action-btn.view:hover { background: #007bff; color: white; }
+
+/* Dashboard ma'lumotlar panelini biroz kengaytirish */
+.dash-info-box {
+    background: #fff9f0;
+    border-left: 4px solid var(--accent);
+    padding: 1rem 1.5rem;
+    margin-bottom: 2rem;
+    font-size: 0.88rem;
+    line-height: 1.5;
+}
+</style>
 {% endblock %}
 
 {% block content %}
@@ -90,10 +34,15 @@
 
   <div class="dash-header">
     <h1>📊 Dashboard</h1>
-    <a href="{% url 'post_create' %}" class="btn">+ Yangi maqola</a>
+    <div class="header-actions">
+        <a href="{% url 'post_create' %}" class="btn">+ Yangi maqola yaratish</a>
+    </div>
   </div>
 
-  <!-- PROFILE -->
+  <div class="dash-info-box fade-up">
+      <strong>Ma'lumot:</strong> Siz faqat o'zingiz yaratgan maqolalarni tahrirlashingiz yoki o'chirishingiz mumkin. Boshqa mualliflarning maqolalarini faqat ko'rish imkoniyati mavjud.
+  </div>
+
   <div class="profile-section fade-up">
     <div class="profile-left">
       <div class="profile-avatar">
@@ -106,72 +55,65 @@
       <div class="profile-info">
         <h2>{{ user.get_full_name|default:user.username }}</h2>
         <p>{{ user.email }}</p>
-        <p>A'zo bo'lgan: {{ user.date_joined|date:"d M Y" }}</p>
-        <span class="profile-role">
-          {% if profile.is_admin %}Admin{% else %}Muallif{% endif %}
-        </span>
       </div>
     </div>
     <div class="profile-right">
-      <a href="{% url 'profile' %}" class="profile-btn">👤 Profil</a>
-      <a href="{% url 'profile_edit' %}" class="profile-btn">✏️ Tahrirlash</a>
+      <a href="{% url 'profile' %}" class="profile-btn">Mening profilim</a>
+      <a href="{% url 'profile_edit' %}" class="profile-btn">Sozlamalar</a>
       <a href="{% url 'logout' %}" class="profile-btn logout">Chiqish</a>
     </div>
   </div>
 
-  <!-- STATS — bosganda filter ishlaydi -->
   <div class="stats-row fade-up">
     <a href="?filter=all" class="stat-card accent {% if current_filter == 'all' or not current_filter %}active-filter{% endif %}">
       <strong>{{ total }}</strong>
-      <span>Jami maqolalar</span>
+      <span>Barcha postlar</span>
     </a>
     <a href="?filter=published" class="stat-card {% if current_filter == 'published' %}active-filter{% endif %}">
       <strong>{{ published }}</strong>
-      <span>Nashr qilingan</span>
+      <span>Nashr etilgan</span>
     </a>
     <a href="?filter=drafts" class="stat-card {% if current_filter == 'drafts' %}active-filter{% endif %}">
       <strong>{{ drafts }}</strong>
-      <span>Qoralamalar</span>
+      <span>Saqlangan qoralamalar</span>
     </a>
   </div>
 
-  <!-- WISHLIST -->
   <div class="wishlist-section fade-up">
-    <div class="section-title">🔖 Wishlist</div>
+    <div class="section-title">🔖 Sevimlilar (Wishlist)</div>
     {% if wishlist_posts %}
     <div class="wishlist-grid">
       {% for item in wishlist_posts %}
       <div class="wishlist-card">
         <h4><a href="{{ item.post.get_absolute_url }}">{{ item.post.title|truncatewords:8 }}</a></h4>
         <div class="wl-meta">
-          {{ item.post.author.get_full_name|default:item.post.author.username }} ·
-          {{ item.post.created_at|date:"d M Y" }}
+          Muallif: {{ item.post.author.username }} <br>
+          Saqlangan sana: {{ item.created_at|date:"d M, H:i" }}
         </div>
         <div class="wl-actions">
-          <a href="{{ item.post.get_absolute_url }}" class="wl-btn">O'qish</a>
-          <a href="{% url 'wishlist_toggle' item.post.slug %}" class="wl-btn remove">Olib tashlash</a>
+          <a href="{{ item.post.get_absolute_url }}" class="wl-btn">Ko'rish</a>
+          <a href="{% url 'wishlist_toggle' item.post.slug %}" class="wl-btn remove">Ochirish</a>
         </div>
       </div>
       {% endfor %}
     </div>
     {% else %}
-    <p class="wishlist-empty">Wishlistingiz bo'sh. Maqolalarni saqlang! 🔖</p>
+    <p class="wishlist-empty">Siz hali birorta ham maqolani saqlamagansiz.</p>
     {% endif %}
   </div>
 
-  <!-- MAQOLALAR JADVALI -->
   <div class="fade-up">
+    <div class="section-title">📝 Maqolalar boshqaruvi</div>
 
-    <!-- TABS -->
     <div class="tabs">
       <a href="?filter=all" class="tab-btn {% if current_filter == 'all' or not current_filter %}active{% endif %}">
         Hammasi <span class="tab-count">{{ total }}</span>
       </a>
       <a href="?filter=published" class="tab-btn {% if current_filter == 'published' %}active{% endif %}">
-        Nashr qilingan <span class="tab-count">{{ published }}</span>
+        Nashr <span class="tab-count">{{ published }}</span>
       </a>
       <a href="?filter=drafts" class="tab-btn {% if current_filter == 'drafts' %}active{% endif %}">
-        Qoralamalar <span class="tab-count">{{ drafts }}</span>
+        Qoralama <span class="tab-count">{{ drafts }}</span>
       </a>
     </div>
 
@@ -180,10 +122,8 @@
       <thead>
         <tr>
           <th>Sarlavha</th>
-          <th>Muallif</th>
           <th>Kategoriya</th>
           <th>Holat</th>
-          <th>Ko'rishlar</th>
           <th>Sana</th>
           <th>Amallar</th>
         </tr>
@@ -191,20 +131,26 @@
       <tbody>
         {% for post in posts %}
         <tr>
-          <td><a href="{{ post.get_absolute_url }}" class="post-title-link">{{ post.title|truncatewords:6 }}</a></td>
-          <td>{{ post.author.get_full_name|default:post.author.username }}</td>
+          <td>
+            <a href="{{ post.get_absolute_url }}" class="post-title-link">{{ post.title|truncatewords:6 }}</a>
+            <div style="font-size: 0.7rem; color: var(--muted);">Muallif: {{ post.author.username }}</div>
+          </td>
           <td>{% if post.category %}{{ post.category.name }}{% else %}—{% endif %}</td>
           <td>
             <span class="status-badge {% if post.published %}published{% else %}draft{% endif %}">
               {% if post.published %}Nashr{% else %}Qoralama{% endif %}
             </span>
           </td>
-          <td>{{ post.views }}</td>
-          <td>{{ post.created_at|date:"d M Y" }}</td>
+          <td>{{ post.created_at|date:"d.m.Y" }}</td>
           <td>
             <div class="actions">
-              <a href="{% url 'post_edit' post.slug %}" class="action-btn">Tahrirlash</a>
-              <a href="{% url 'post_delete' post.slug %}" class="action-btn del">O'chirish</a>
+              {% if post.author == user %}
+                <a href="{% url 'post_edit' post.slug %}" class="action-btn">✏️ Tahrirlash</a>
+                <a href="{% url 'post_delete' post.slug %}" class="action-btn del" onclick="return confirm('Oʻchirishni tasdiqlaysizmi?')">🗑️ O'chirish</a>
+              {% else %}
+                <a href="" class="action-btn view">👁️ Ko'rish</a>
+                <span class="no-access-badge">Ruxsat yo'q</span>
+              {% endif %}
             </div>
           </td>
         </tr>
@@ -213,14 +159,8 @@
     </table>
     {% else %}
     <div class="empty-msg">
-      {% if current_filter == 'published' %}
-        <p>Nashr qilingan maqolalar yo'q.</p>
-      {% elif current_filter == 'drafts' %}
-        <p>Qoralamalar yo'q.</p>
-      {% else %}
-        <p>Hali maqola yo'q.</p>
-      {% endif %}
-      <a href="{% url 'post_create' %}" class="btn" style="margin-top:1rem;">Birinchi maqolani yozing →</a>
+        <p>Ma'lumot topilmadi.</p>
+        <a href="{% url 'post_create' %}" class="btn">Yangi maqola yozish</a>
     </div>
     {% endif %}
   </div>

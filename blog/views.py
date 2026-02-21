@@ -4,12 +4,11 @@ from django.contrib.auth import login, logout, authenticate
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db.models import Q
-from .models import Post, Category, Comment, Subscriber, UserProfile, Wishlist, RecentlyViewed
+from .models import Category, Comment, Subscriber, UserProfile, RecentlyViewed
 from .forms import RegisterForm, LoginForm, PostForm, CommentForm, ProfileForm
-from .models import Post, Wishlist  # Wishlist modeli shu yerda bo'lishi kerak
+from .models import Post, Wishlist
 
 
-# ── DECORATOR ──────────────────────────────────────────────
 def author_required(view_func):
     def wrapper(request, *args, **kwargs):
         if not request.user.is_authenticated:
@@ -27,7 +26,7 @@ def author_required(view_func):
     return wrapper
 
 
-# ── BOSH SAHIFA ─────────────────────────────────────────────
+
 def index(request):
     posts = Post.objects.filter(published=True).select_related('author', 'category')
     featured_post = posts.filter(featured=True).first()
@@ -50,16 +49,16 @@ def index(request):
     return render(request, 'blog/index.html', context)
 
 
-# ── MAQOLA DETAIL ───────────────────────────────────────────
+
 def post_detail(request, slug):
     post = get_object_or_404(Post, slug=slug, published=True)
     post.increment_views()
 
-    # Oxirgi ko'rilganlarni saqlash
+
     if request.user.is_authenticated:
         rv, _ = RecentlyViewed.objects.get_or_create(user=request.user, post=post)
         RecentlyViewed.objects.filter(user=request.user, post=post).update()
-        # Faqat 10 tasini saqlash
+
         viewed_ids = RecentlyViewed.objects.filter(user=request.user).order_by('-viewed_at').values_list('id', flat=True)[:10]
         RecentlyViewed.objects.filter(user=request.user).exclude(id__in=list(viewed_ids)).delete()
 
@@ -68,12 +67,12 @@ def post_detail(request, slug):
     prev_post = Post.objects.filter(published=True, created_at__lt=post.created_at).order_by('-created_at').first()
     next_post = Post.objects.filter(published=True, created_at__gt=post.created_at).order_by('created_at').first()
 
-    # Wishlist holati
+
     in_wishlist = False
     if request.user.is_authenticated:
         in_wishlist = Wishlist.objects.filter(user=request.user, post=post).exists()
 
-    # Izoh qo'shish
+
     comment_form = CommentForm()
     if request.method == 'POST':
         if not request.user.is_authenticated:
@@ -100,7 +99,7 @@ def post_detail(request, slug):
     return render(request, 'blog/post_detail.html', context)
 
 
-# ── KATEGORIYA ──────────────────────────────────────────────
+
 def category_list(request):
     categories = Category.objects.all()
     active_cat_slug = request.GET.get('cat', '')
@@ -132,7 +131,6 @@ def category_list(request):
     return render(request, 'blog/category.html', context)
 
 
-# ── HAQIDA ──────────────────────────────────────────────────
 def about(request):
     context = {
         'total_posts': Post.objects.filter(published=True).count(),
@@ -142,7 +140,7 @@ def about(request):
     return render(request, 'blog/about.html', context)
 
 
-# ── BOG'LANISH ──────────────────────────────────────────────
+
 def contact(request):
     if request.method == 'POST':
         name = request.POST.get('name', '').strip()
@@ -156,7 +154,7 @@ def contact(request):
     return render(request, 'blog/contact.html')
 
 
-# ── OBUNA ───────────────────────────────────────────────────
+
 def subscribe(request):
     if request.method == 'POST':
         email = request.POST.get('email', '').strip()
@@ -171,7 +169,7 @@ def subscribe(request):
     return redirect(request.META.get('HTTP_REFERER', '/'))
 
 
-# ── AUTENTIFIKATSIYA ─────────────────────────────────────────
+
 def register_view(request):
     if request.user.is_authenticated:
         return redirect('index')
@@ -203,7 +201,6 @@ def logout_view(request):
     return redirect('index')
 
 
-# ── PROFIL ──────────────────────────────────────────────────
 @login_required
 def profile_view(request):
     profile, _ = UserProfile.objects.get_or_create(user=request.user)
@@ -242,7 +239,6 @@ def profile_edit(request):
     return render(request, 'blog/profile_edit.html', {'form': form})
 
 
-# ── WISHLIST ─────────────────────────────────────────────────
 @login_required
 def wishlist_toggle(request, slug):
     post = get_object_or_404(Post, slug=slug, published=True)
@@ -261,7 +257,6 @@ def wishlist_view(request):
     return render(request, 'blog/wishlist.html', {'wishlist': wishlist})
 
 
-# ── DASHBOARD ────────────────────────────────────────────────
 @author_required
 def dashboard(request):
     profile = request.user.profile
@@ -272,12 +267,11 @@ def dashboard(request):
     else:
         base_posts = Post.objects.filter(author=request.user).select_related('category')
 
-    # Statistika uchun (har doim to'liq)
+
     total = base_posts.count()
     published_count = base_posts.filter(published=True).count()
     drafts_count = base_posts.filter(published=False).count()
 
-    # Filter qo'llash
     if current_filter == 'published':
         posts = base_posts.filter(published=True)
     elif current_filter == 'drafts':

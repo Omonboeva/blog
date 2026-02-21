@@ -1,0 +1,206 @@
+{% extends 'blog/base.html' %}
+
+{% block title %}Profilni tahrirlash — MyBlog{% endblock %}
+
+{% block extra_css %}
+<style>
+    .profile-edit-wrap {
+        padding: 9rem 1.5rem 5rem;
+        max-width: 650px;
+        margin: 0 auto;
+        animation: fadeUp 0.8s ease both;
+    }
+
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: none; }
+    }
+
+    .edit-header {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+    .edit-header h1 {
+        font-family: 'Playfair Display', serif;
+        font-size: 2.5rem;
+        margin-bottom: 0.5rem;
+        color: var(--ink);
+    }
+
+    .edit-header p {
+        color: var(--muted);
+        font-size: 0.95rem;
+    }
+
+    .edit-card {
+        background: var(--card);
+        padding: 2.5rem;
+        border: 1px solid var(--warm);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.02);
+    }
+
+    /* Form Elementlari */
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+        font-size: 0.75rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+        font-weight: 600;
+    }
+
+    .form-group input, 
+    .form-group textarea, 
+    .form-group select {
+        padding: 0.9rem 1.1rem;
+        border: 1px solid var(--warm);
+        background: var(--cream);
+        font-family: 'DM Sans', sans-serif;
+        font-size: 0.95rem;
+        outline: none;
+        transition: all 0.2s;
+        color: var(--ink);
+    }
+
+    .form-group input:focus {
+        border-color: var(--accent);
+        background: #fff;
+    }
+
+    /* Profil rasmi (Avatar) uchun maxsus uslub */
+    .form-group input[type="file"] {
+        padding: 0.5rem 0;
+        background: transparent;
+        border: none;
+        font-size: 0.85rem;
+    }
+
+    .help-text {
+        font-size: 0.75rem;
+        color: var(--muted);
+        margin-top: 0.3rem;
+    }
+
+    .error-text {
+        color: #e03131;
+        font-size: 0.8rem;
+        margin-top: 0.3rem;
+    }
+
+    .actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+
+    .btn-save {
+        background: var(--ink);
+        color: var(--cream);
+        border: none;
+        padding: 1rem;
+        font-family: 'DM Sans', sans-serif;
+        font-weight: 500;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    .btn-save:hover {
+        background: var(--accent);
+        transform: translateY(-2px);
+    }
+
+    .btn-cancel {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        color: var(--muted);
+        font-size: 0.9rem;
+        border: 1px solid var(--warm);
+        transition: 0.3s;
+    }
+
+    .btn-cancel:hover {
+        background: #f8f8f8;
+        color: var(--ink);
+    }
+
+    @media (max-width: 600px) {
+        .profile-edit-wrap { padding-top: 7rem; }
+        .edit-card { padding: 1.5rem; }
+        .actions { grid-template-columns: 1fr; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="profile-edit-wrap">
+    <div class="edit-header">
+        <h1>Profilni sozlash</h1>
+        <p>Ma'lumotlaringizni yangilang va saqlang</p>
+    </div>
+
+    <div class="edit-card">
+        <form method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                {% for error in form.non_field_errors %}
+                    <div class="error-text" style="margin-bottom: 1rem; text-align: center;">{{ error }}</div>
+                {% endfor %}
+            {% endif %}
+
+            <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div class="form-group">
+                    <label for="id_first_name">Ism</label>
+                    <input type="text" name="first_name" id="id_first_name" 
+                           value="{{ form.first_name.value|default:'' }}" placeholder="Ismingiz">
+                    {% if form.first_name.errors %}<span class="error-text">{{ form.first_name.errors.0 }}</span>{% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="id_last_name">Familiya</label>
+                    <input type="text" name="last_name" id="id_last_name" 
+                           value="{{ form.last_name.value|default:'' }}" placeholder="Familiyangiz">
+                    {% if form.last_name.errors %}<span class="error-text">{{ form.last_name.errors.0 }}</span>{% endif %}
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="id_email">Email manzili</label>
+                <input type="email" name="email" id="id_email" 
+                       value="{{ form.email.value|default:'' }}" placeholder="example@mail.com">
+                {% if form.email.errors %}<span class="error-text">{{ form.email.errors.0 }}</span>{% endif %}
+            </div>
+
+            {% for field in form %}
+                {% if field.name not in "first_name,last_name,email" %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}
+                        <span class="help-text">{{ field.help_text }}</span>
+                    {% endif %}
+                    {% if field.errors %}
+                        <span class="error-text">{{ field.errors.0 }}</span>
+                    {% endif %}
+                </div>
+                {% endif %}
+            {% endfor %}
+
+            <div class="actions">
+                <button type="submit" class="btn-save">O'zgarishlarni saqlash</button>
+                <a href="{% url 'profile' %}" class="btn-cancel">Bekor qilish</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
