@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+
+</body>
+</html>{% extends 'blog/base.html' %}
+{% block title %}Maqolani o'chirish — MyBlog{% endblock %}
+
+{% block extra_css %}
+.delete-wrap { max-width: 600px; margin: 0 auto; padding: 10rem 4rem 5rem; text-align: center; }
+.delete-icon { font-size: 4rem; margin-bottom: 1.5rem; display: block; }
+.delete-wrap h1 { font-family: 'Playfair Display', serif; font-size: 1.8rem; margin-bottom: 1rem; }
+.delete-wrap p { color: var(--muted); font-size: 0.95rem; line-height: 1.7; margin-bottom: 0.5rem; }
+
+.post-preview { background: var(--card); border: 1px solid var(--warm); padding: 1.5rem 2rem; margin: 2rem 0; text-align: left; }
+.post-preview h3 { font-family: 'Playfair Display', serif; font-size: 1.1rem; margin-bottom: 0.5rem; }
+.post-preview-meta { font-size: 0.82rem; color: var(--muted); display: flex; gap: 1.5rem; flex-wrap: wrap; }
+
+.delete-actions { display: flex; gap: 1rem; justify-content: center; margin-top: 2rem; }
+.btn-danger { display: inline-block; background: var(--accent); color: #fff; padding: 0.85rem 2rem; font-size: 0.9rem; font-weight: 500; border: none; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: opacity 0.2s; }
+.btn-danger:hover { opacity: 0.85; }
+.btn-cancel { display: inline-block; padding: 0.85rem 2rem; font-size: 0.9rem; text-decoration: none; border: 1px solid var(--warm); color: var(--muted); transition: all 0.2s; font-family: 'DM Sans', sans-serif; }
+.btn-cancel:hover { border-color: var(--ink); color: var(--ink); }
+
+@media (max-width: 900px) {
+  .delete-wrap { padding: 8rem 1.5rem 3rem; }
+  .delete-actions { flex-direction: column; align-items: center; }
+}
+{% endblock %}
+
+{% block content %}
+<div class="delete-wrap fade-up">
+
+  <span class="delete-icon">🗑️</span>
+  <h1>Maqolani o'chirishni tasdiqlang</h1>
+  <p>Bu amalni ortga qaytarib bo'lmaydi.</p>
+  <p>Quyidagi maqola <strong>butunlay o'chiriladi</strong>:</p>
+
+  <div class="post-preview">
+    <h3>{{ post.title }}</h3>
+    <div class="post-preview-meta">
+      <span>👤 {{ post.author.get_full_name|default:post.author.username }}</span>
+      <span>📅 {{ post.created_at|date:"d M Y" }}</span>
+      <span>👁 {{ post.views }} ko'rish</span>
+      <span>
+        {% if post.published %}
+          <span style="color:#155724;">✓ Nashr qilingan</span>
+        {% else %}
+          <span style="color:var(--muted);">○ Qoralama</span>
+        {% endif %}
+      </span>
+    </div>
+    {% if post.excerpt %}
+    <p style="margin-top:0.8rem; font-size:0.88rem; color:var(--muted); border-top:1px solid var(--warm); padding-top:0.8rem;">
+      {{ post.excerpt|truncatewords:20 }}
+    </p>
+    {% endif %}
+  </div>
+
+  <form method="post">
+    {% csrf_token %}
+    <div class="delete-actions">
+      <button type="submit" class="btn-danger">🗑 Ha, o'chirish</button>
+      <a href="{% url 'dashboard' %}" class="btn-cancel">Bekor qilish</a>
+    </div>
+  </form>
+
+</div>
+{% endblock %}

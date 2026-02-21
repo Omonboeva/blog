@@ -1,0 +1,129 @@
+{% extends 'blog/base.html' %}
+{% block title %}Profil — MyBlog{% endblock %}
+
+{% block extra_css %}
+.profile-wrap { max-width: 1100px; margin: 0 auto; padding: 8rem 4rem 5rem; }
+.profile-header { display: flex; gap: 2rem; align-items: flex-start; margin-bottom: 3rem; padding-bottom: 3rem; border-bottom: 1px solid var(--warm); }
+.profile-avatar { width: 90px; height: 90px; border-radius: 50%; background: var(--ink); display: flex; align-items: center; justify-content: center; font-size: 2.5rem; flex-shrink: 0; overflow: hidden; }
+.profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.profile-name { font-family: 'Playfair Display', serif; font-size: 1.8rem; margin-bottom: 0.3rem; }
+.profile-role { display: inline-block; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); border: 1px solid var(--accent); padding: 0.2rem 0.7rem; margin-bottom: 0.8rem; }
+.profile-bio { color: var(--muted); font-size: 0.95rem; line-height: 1.6; }
+.profile-actions { display: flex; gap: 0.8rem; margin-top: 1rem; flex-wrap: wrap; }
+.profile-stats { display: flex; gap: 3rem; margin-bottom: 3rem; }
+.p-stat strong { display: block; font-family: 'Playfair Display', serif; font-size: 2rem; }
+.p-stat span { font-size: 0.82rem; color: var(--muted); }
+.section-title { font-family: 'Playfair Display', serif; font-size: 1.5rem; margin-bottom: 1.5rem; padding-bottom: 0.6rem; border-bottom: 2px solid var(--accent); }
+.posts-table { width: 100%; border-collapse: collapse; margin-bottom: 3rem; }
+.posts-table th { text-align: left; font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); padding: 0.6rem 1rem; border-bottom: 1px solid var(--warm); }
+.posts-table td { padding: 0.9rem 1rem; border-bottom: 1px solid var(--warm); font-size: 0.92rem; vertical-align: middle; }
+.posts-table tr:hover td { background: var(--card); }
+.status-badge { display: inline-block; padding: 0.2rem 0.6rem; font-size: 0.72rem; font-weight: 500; }
+.status-badge.published { background: #d4edda; color: #155724; }
+.status-badge.draft { background: var(--warm); color: var(--muted); }
+.cards-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-bottom: 3rem; }
+.mini-card { background: var(--card); border: 1px solid var(--warm); padding: 1.2rem; text-decoration: none; color: var(--ink); transition: transform 0.2s; display: block; }
+.mini-card:hover { transform: translateY(-3px); }
+.mini-card .mc-emoji { font-size: 1.8rem; margin-bottom: 0.6rem; }
+.mini-card h4 { font-size: 0.95rem; line-height: 1.4; margin-bottom: 0.3rem; }
+.mini-card span { font-size: 0.78rem; color: var(--muted); }
+.empty-msg { color: var(--muted); font-size: 0.95rem; padding: 1.5rem 0; }
+@media (max-width: 900px) {
+  .profile-wrap { padding: 7rem 1.5rem 3rem; }
+  .profile-header { flex-direction: column; }
+  .profile-stats { gap: 1.5rem; flex-wrap: wrap; }
+  .cards-grid { grid-template-columns: repeat(2, 1fr); }
+  .posts-table { font-size: 0.85rem; }
+}
+{% endblock %}
+
+{% block content %}
+<div class="profile-wrap">
+  <!-- HEADER -->
+  <div class="profile-header fade-up">
+    <div class="profile-avatar">
+      {% if profile.avatar %}
+        <img src="{{ profile.avatar.url }}" alt="Avatar"/>
+      {% else %}
+        {{ request.user.first_name|first|upper }}{{ request.user.last_name|first|upper }}
+      {% endif %}
+    </div>
+    <div>
+      <div class="profile-name">{{ request.user.get_full_name|default:request.user.username }}</div>
+      <div class="profile-role">{{ profile.get_role_display }}</div>
+      <div class="profile-bio">{{ profile.bio|default:"Bio qo'shilmagan." }}</div>
+      <div class="profile-actions">
+        <a href="{% url 'profile_edit' %}" class="btn">Profilni tahrirlash</a>
+        {% if profile.is_author %}
+        <a href="{% url 'dashboard' %}" class="btn btn-outline">Dashboard</a>
+        {% endif %}
+        <a href="{% url 'logout' %}" class="btn btn-outline" style="border-color:var(--accent); color:var(--accent);">Chiqish</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="profile-stats fade-up">
+    <div class="p-stat"><strong>{{ my_posts.count }}</strong><span>Maqola</span></div>
+    <div class="p-stat"><strong>{{ wishlist.count }}</strong><span>Wishlist</span></div>
+    <div class="p-stat"><strong>{{ recently_viewed.count }}</strong><span>Ko'rilgan</span></div>
+  </div>
+
+  <!-- WISHLIST -->
+  <h2 class="section-title">❤ Saqlangan maqolalar</h2>
+  {% if wishlist %}
+  <div class="cards-grid fade-up">
+    {% for item in wishlist %}
+    <a href="{{ item.post.get_absolute_url }}" class="mini-card">
+      <div class="mc-emoji">{{ item.post.cover_emoji }}</div>
+      <h4>{{ item.post.title }}</h4>
+      <span>{{ item.post.read_time }} daqiqa · {{ item.added_at|date:"d M Y" }}</span>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="empty-msg">Hali hech narsa saqlanmagan. Maqolalarni o'qib ❤ tugmasini bosing!</p>
+  {% endif %}
+
+  <!-- OXIRGI KO'RILGANLAR -->
+  <h2 class="section-title">🕐 Oxirgi ko'rilganlar</h2>
+  {% if recently_viewed %}
+  <div class="cards-grid fade-up">
+    {% for item in recently_viewed %}
+    <a href="{{ item.post.get_absolute_url }}" class="mini-card">
+      <div class="mc-emoji">{{ item.post.cover_emoji }}</div>
+      <h4>{{ item.post.title }}</h4>
+      <span>{{ item.viewed_at|date:"d M Y H:i" }}</span>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="empty-msg">Hali hech qanday maqola ko'rilmagan.</p>
+  {% endif %}
+
+  <!-- MENING MAQOLALARIM -->
+  {% if my_posts %}
+  <h2 class="section-title">📝 Mening maqolalarim</h2>
+  <table class="posts-table fade-up">
+    <thead>
+      <tr>
+        <th>Sarlavha</th>
+        <th>Holat</th>
+        <th>Ko'rishlar</th>
+        <th>Sana</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for post in my_posts %}
+      <tr>
+        <td><a href="{{ post.get_absolute_url }}" style="text-decoration:none; color:var(--ink); font-weight:500;">{{ post.title }}</a></td>
+        <td><span class="status-badge {% if post.published %}published{% else %}draft{% endif %}">{% if post.published %}Nashr{% else %}Qoralama{% endif %}</span></td>
+        <td>{{ post.views }}</td>
+        <td>{{ post.created_at|date:"d M Y" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</div>
+{% endblock %}

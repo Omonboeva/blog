@@ -1,0 +1,83 @@
+{% extends 'blog/base.html' %}
+{% block title %}Bog'lanish — MyBlog{% endblock %}
+{% block extra_css %}
+.contact-wrap { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
+.contact-left { background: var(--ink); color: var(--cream); padding: 10rem 4rem 4rem; display: flex; flex-direction: column; justify-content: space-between; animation: fadeUp 0.8s ease both; }
+@keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:none; } }
+.page-tag { display: inline-block; font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); border: 1px solid var(--accent); padding: 0.3rem 0.8rem; margin-bottom: 1.5rem; }
+.contact-left h1 { font-family: 'Playfair Display', serif; font-size: clamp(2.2rem, 3.5vw, 3.2rem); line-height: 1.15; margin-bottom: 1.5rem; }
+.contact-left h1 em { font-style: italic; color: var(--accent); }
+.contact-left > div > p { color: rgba(245,240,232,0.65); font-size: 1rem; line-height: 1.7; margin-bottom: 3rem; }
+.contact-methods { display: flex; flex-direction: column; gap: 1.5rem; }
+.contact-method { display: flex; gap: 1.2rem; align-items: flex-start; }
+.method-icon { width: 44px; height: 44px; border: 1px solid rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; }
+.method-label { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(245,240,232,0.4); margin-bottom: 0.2rem; }
+.method-value { font-size: 0.95rem; color: var(--cream); }
+.contact-right { background: var(--card); padding: 10rem 4rem 4rem; display: flex; flex-direction: column; justify-content: center; }
+.contact-right h2 { font-family: 'Playfair Display', serif; font-size: 1.8rem; margin-bottom: 0.5rem; }
+.contact-right > p { color: var(--muted); font-size: 0.95rem; margin-bottom: 2rem; }
+.form-group { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 1.2rem; }
+.form-group label { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.form-group input, .form-group textarea, .form-group select { padding: 0.85rem 1rem; border: 1px solid var(--warm); background: var(--cream); font-family: 'DM Sans', sans-serif; font-size: 0.95rem; outline: none; transition: border-color 0.2s; color: var(--ink); }
+.form-group input:focus, .form-group textarea:focus { border-color: var(--ink); }
+.form-group textarea { resize: vertical; min-height: 130px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.faq-section { padding: 5rem 4rem; border-top: 1px solid var(--warm); }
+.faq-section h2 { font-family: 'Playfair Display', serif; font-size: 2rem; margin-bottom: 2.5rem; }
+.faq-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+.faq-item h4 { font-size: 0.95rem; font-weight: 500; margin-bottom: 0.6rem; }
+.faq-item p { font-size: 0.88rem; color: var(--muted); line-height: 1.6; }
+@media (max-width: 900px) {
+  .contact-wrap { grid-template-columns: 1fr; }
+  .contact-left { padding: 7rem 1.5rem 3rem; }
+  .contact-right { padding: 3rem 1.5rem; }
+  .form-row { grid-template-columns: 1fr; }
+  .faq-section { padding: 3rem 1.5rem; }
+  .faq-grid { grid-template-columns: 1fr; }
+}
+{% endblock %}
+{% block content %}
+<div class="contact-wrap">
+  <div class="contact-left">
+    <div>
+      <div class="page-tag">✦ Aloqa</div>
+      <h1>Biror<br/>narsani<br/><em>ayting</em></h1>
+      <p>Savol, taklif yoki hamkorlik uchun yozing. Har bir xatni o'qiymiz.</p>
+      <div class="contact-methods">
+        <div class="contact-method"><div class="method-icon">📧</div><div><div class="method-label">Email</div><div class="method-value">hello@myblog.uz</div></div></div>
+        <div class="contact-method"><div class="method-icon">✈️</div><div><div class="method-label">Telegram</div><div class="method-value">@mybloguz</div></div></div>
+        <div class="contact-method"><div class="method-icon">📍</div><div><div class="method-label">Manzil</div><div class="method-value">Toshkent, O'zbekiston</div></div></div>
+        <div class="contact-method"><div class="method-icon">🕐</div><div><div class="method-label">Ish vaqti</div><div class="method-value">Du–Ju, 9:00–18:00</div></div></div>
+      </div>
+    </div>
+    <blockquote style="font-family:'Playfair Display',serif; font-style:italic; font-size:1.05rem; color:rgba(245,240,232,0.4); margin-top:3rem; padding-top:2rem; border-top:1px solid rgba(255,255,255,0.1);">"Yaxshi savol — yaxshi javobning yarmisi."</blockquote>
+  </div>
+
+  <div class="contact-right">
+    <h2>Xabar yuboring</h2>
+    <p>Barcha * maydonlarni to'ldiring.</p>
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-row">
+        <div class="form-group"><label>Ism *</label><input type="text" name="name" placeholder="Ismingiz" required/></div>
+        <div class="form-group"><label>Email *</label><input type="email" name="email" placeholder="Email" required/></div>
+      </div>
+      <div class="form-group"><label>Mavzu</label><input type="text" name="subject" placeholder="Xabar mavzusi"/></div>
+      <div class="form-group"><label>Xabar *</label><textarea name="message" placeholder="Xabaringizni yozing..." required></textarea></div>
+      <button type="submit" class="btn" style="width:100%; justify-content:center;">Xabar yuborish →</button>
+    </form>
+  </div>
+</div>
+
+<div class="faq-section fade-up">
+  <h2>Ko'p so'raladigan savollar</h2>
+  <div class="faq-grid">
+    <div class="faq-item"><h4>Qancha vaqtda javob berasiz?</h4><p>1-2 ish kuni ichida javob beramiz.</p></div>
+    <div class="faq-item"><h4>Hamkorlik qilish mumkinmi?</h4><p>Ha, "Hamkorlik" mavzusida yozing.</p></div>
+    <div class="faq-item"><h4>Maqola taklif qilsa bo'ladimi?</h4><p>Albatta! G'oya va qisqacha reja bilan yozing.</p></div>
+    <div class="faq-item"><h4>Reklama joylash mumkinmi?</h4><p>Cheklangan va sifatli mahsulotlar uchun.</p></div>
+    <div class="faq-item"><h4>Obunani bekor qilish?</h4><p>Newsletter pastidagi linkni bosing.</p></div>
+    <div class="faq-item"><h4>Maqolani ulashsa bo'ladimi?</h4><p>Ha, manba ko'rsatilsin deb so'raymiz ❤</p></div>
+  </div>
+</div>
+{% endblock %}

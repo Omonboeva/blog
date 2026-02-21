@@ -1,0 +1,55 @@
+{% extends 'blog/base.html' %}
+{% block title %}Wishlist — MyBlog{% endblock %}
+
+{% block extra_css %}
+.wishlist-wrap { max-width: 1000px; margin: 0 auto; padding: 8rem 4rem 5rem; }
+.wishlist-wrap h1 { font-family: 'Playfair Display', serif; font-size: 2.5rem; margin-bottom: 0.5rem; }
+.wishlist-wrap .subtitle { color: var(--muted); margin-bottom: 3rem; }
+.wish-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+.wish-card { background: var(--card); border: 1px solid var(--warm); overflow: hidden; transition: transform 0.2s, box-shadow 0.2s; }
+.wish-card:hover { transform: translateY(-4px); box-shadow: 0 12px 30px rgba(0,0,0,0.07); }
+.wish-emoji { height: 140px; display: flex; align-items: center; justify-content: center; font-size: 3.5rem; background: var(--warm); }
+.wish-body { padding: 1.2rem; }
+.wish-cat { font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.4rem; }
+.wish-body h3 { font-family: 'Playfair Display', serif; font-size: 1.05rem; line-height: 1.4; margin-bottom: 0.8rem; }
+.wish-footer { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--warm); padding-top: 0.8rem; }
+.wish-footer a { font-size: 0.8rem; text-decoration: none; }
+.wish-footer .read { color: var(--ink); border-bottom: 1px solid var(--ink); }
+.wish-footer .remove { color: var(--accent); }
+.empty-state { text-align: center; padding: 5rem 0; }
+.empty-state p { font-size: 1.1rem; color: var(--muted); margin-bottom: 1.5rem; }
+@media (max-width: 900px) { .wishlist-wrap { padding: 7rem 1.5rem 3rem; } .wish-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .wish-grid { grid-template-columns: 1fr; } }
+{% endblock %}
+
+{% block content %}
+<div class="wishlist-wrap">
+  <h1>❤ Wishlist</h1>
+  <p class="subtitle">Saqlangan maqolalaringiz — {{ wishlist.count }} ta</p>
+
+  {% if wishlist %}
+  <div class="wish-grid fade-up">
+    {% for item in wishlist %}
+    <div class="wish-card">
+      <div class="wish-emoji">{{ item.post.cover_emoji }}</div>
+      <div class="wish-body">
+        {% if item.post.category %}
+        <div class="wish-cat">{{ item.post.category.name }}</div>
+        {% endif %}
+        <h3>{{ item.post.title }}</h3>
+        <div class="wish-footer">
+          <a href="{{ item.post.get_absolute_url }}" class="read">O'qish →</a>
+          <a href="{% url 'wishlist_toggle' item.post.slug %}" class="remove">✕ Olib tashlash</a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p>Hali hech narsa saqlanmagan.</p>
+    <a href="{% url 'index' %}" class="btn">Maqolalarni ko'rish →</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

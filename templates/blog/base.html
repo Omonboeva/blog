@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}MyBlog{% endblock %}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --ink: #1a1208; --cream: #f5f0e8; --warm: #e8dcc8; --accent: #c0392b; --muted: #7a6f62; --card: #fffdf8; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--ink); }
+
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.2rem 4rem;
+      background: rgba(245,240,232,0.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--warm);
+    }
+    .nav-logo { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-style: italic; color: var(--ink); text-decoration: none; }
+    .nav-logo span { color: var(--accent); }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a { text-decoration: none; color: var(--muted); font-size: 0.9rem; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; transition: color 0.2s; }
+    .nav-links a:hover, .nav-links a.active { color: var(--accent); }
+
+    /* MESSAGES */
+    .messages { position: fixed; top: 80px; right: 1.5rem; z-index: 999; display: flex; flex-direction: column; gap: 0.5rem; }
+    .msg {
+      padding: 0.8rem 1.4rem; font-size: 0.9rem; max-width: 320px;
+      animation: slideIn 0.3s ease;
+    }
+    .msg.success { background: #27ae60; color: #fff; }
+    .msg.error { background: var(--accent); color: #fff; }
+    .msg.info { background: var(--ink); color: var(--cream); }
+    @keyframes slideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: none; } }
+
+    footer { border-top: 1px solid var(--warm); padding: 2rem 4rem; display: flex; align-items: center; justify-content: space-between; margin-top: auto; }
+    footer p { font-size: 0.85rem; color: var(--muted); }
+    .footer-logo { font-family: 'Playfair Display', serif; font-style: italic; font-size: 1.3rem; }
+    .footer-logo span { color: var(--accent); }
+
+    .btn { display: inline-block; background: var(--ink); color: var(--cream); padding: 0.85rem 1.8rem; text-decoration: none; font-size: 0.9rem; font-weight: 500; transition: background 0.2s, transform 0.2s; border: none; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+    .btn:hover { background: var(--accent); transform: translateY(-2px); }
+    .btn-outline { background: transparent; color: var(--ink); border: 1px solid var(--ink); }
+    .btn-outline:hover { background: var(--ink); color: var(--cream); transform: translateY(-2px); }
+
+    .tag { padding: 0.35rem 0.8rem; border: 1px solid var(--warm); font-size: 0.78rem; color: var(--muted); cursor: pointer; transition: all 0.2s; text-decoration: none; display: inline-block; }
+    .tag:hover, .tag.active { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+
+    .fade-up { opacity: 0; transform: translateY(20px); transition: opacity 0.6s, transform 0.6s; }
+    .fade-up.visible { opacity: 1; transform: none; }
+
+    @media (max-width: 900px) {
+      nav { padding: 1rem 1.5rem; }
+      footer { flex-direction: column; gap: 1rem; text-align: center; padding: 2rem 1.5rem; }
+    }
+
+    {% block extra_css %}{% endblock %}
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="{% url 'index' %}" class="nav-logo">My<span>Blog</span></a>
+  <ul class="nav-links">
+    <li><a href="{% url 'index' %}" {% if request.resolver_match.url_name == 'index' %}class="active"{% endif %}>Bosh sahifa</a></li>
+    <li><a href="{% url 'category_list' %}" {% if request.resolver_match.url_name == 'category_list' %}class="active"{% endif %}>Kategoriyalar</a></li>
+    <li><a href="{% url 'about' %}" {% if request.resolver_match.url_name == 'about' %}class="active"{% endif %}>Haqida</a></li>
+    <li><a href="{% url 'contact' %}" {% if request.resolver_match.url_name == 'contact' %}class="active"{% endif %}>Bog'lanish</a></li>
+  </ul>
+</nav>
+
+{% if messages %}
+<div class="messages">
+  {% for message in messages %}
+  <div class="msg {{ message.tags }}">{{ message }}</div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% block content %}{% endblock %}
+
+<footer>
+  <div class="footer-logo">My<span>Blog</span></div>
+  <p>© 2026 MyBlog. Barcha huquqlar himoyalangan.</p>
+  <p style="font-size:0.8rem; color:var(--muted);">Muhabbat bilan yaratildi ❤</p>
+</footer>
+
+<script>
+  // Scroll animations
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+  // Auto-hide messages
+  setTimeout(() => {
+    document.querySelectorAll('.msg').forEach(m => m.style.opacity = '0');
+  }, 4000);
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

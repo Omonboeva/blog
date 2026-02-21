@@ -1,0 +1,99 @@
+{% extends 'blog/base.html' %}
+{% block title %}Haqida — MyBlog{% endblock %}
+{% block extra_css %}
+.page-hero { padding: 10rem 4rem 5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; max-width: 1200px; margin: 0 auto; animation: fadeUp 0.8s ease both; }
+@keyframes fadeUp { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:none; } }
+.page-tag { display: inline-block; font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); border: 1px solid var(--accent); padding: 0.3rem 0.8rem; margin-bottom: 1.2rem; }
+.page-hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(2.5rem, 4vw, 4rem); line-height: 1.1; margin-bottom: 1.5rem; }
+.page-hero h1 em { font-style: italic; color: var(--accent); }
+.page-hero > div > p { color: var(--muted); font-size: 1.05rem; line-height: 1.7; }
+.author-card { background: var(--card); border: 1px solid var(--warm); padding: 2.5rem; box-shadow: 8px 8px 0 var(--warm); }
+.author-big-avatar { width: 80px; height: 80px; border-radius: 50%; background: var(--ink); display: flex; align-items: center; justify-content: center; font-size: 2.2rem; margin-bottom: 1.2rem; }
+.author-card h3 { font-family: 'Playfair Display', serif; font-size: 1.3rem; margin-bottom: 0.3rem; }
+.author-card .role { color: var(--accent); font-size: 0.85rem; font-weight: 500; margin-bottom: 0.8rem; }
+.author-card p { color: var(--muted); font-size: 0.9rem; line-height: 1.6; margin-bottom: 1.2rem; }
+.author-stats { display: flex; gap: 1.5rem; }
+.stat { text-align: center; }
+.stat strong { display: block; font-size: 1.5rem; font-family: 'Playfair Display', serif; }
+.stat span { font-size: 0.75rem; color: var(--muted); }
+.story-section { max-width: 1200px; margin: 0 auto; padding: 0 4rem 5rem; display: grid; grid-template-columns: 2fr 1fr; gap: 5rem; }
+.story h2 { font-family: 'Playfair Display', serif; font-size: 2rem; margin-bottom: 1.5rem; }
+.story p { font-size: 1.02rem; line-height: 1.8; color: #2d2416; margin-bottom: 1.2rem; }
+.values h3 { font-family: 'Playfair Display', serif; font-size: 1.3rem; margin-bottom: 1.2rem; padding-bottom: 0.6rem; border-bottom: 2px solid var(--accent); }
+.value-item { display: flex; gap: 1rem; margin-bottom: 1.5rem; }
+.value-icon { font-size: 1.5rem; flex-shrink: 0; }
+.value-item h4 { font-size: 0.95rem; margin-bottom: 0.3rem; }
+.value-item p { font-size: 0.85rem; color: var(--muted); line-height: 1.5; margin: 0; }
+.stats-bar { background: var(--ink); color: var(--cream); padding: 3rem 4rem; display: flex; justify-content: center; gap: 6rem; }
+.big-stat { text-align: center; }
+.big-stat strong { display: block; font-family: 'Playfair Display', serif; font-size: 3rem; margin-bottom: 0.3rem; }
+.big-stat span { font-size: 0.85rem; color: rgba(245,240,232,0.6); }
+.about-cta { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--warm); border-bottom: 1px solid var(--warm); }
+.cta-item { padding: 3rem 4rem; border-right: 1px solid var(--warm); }
+.cta-item:last-child { border-right: none; }
+.cta-item h3 { font-family: 'Playfair Display', serif; font-size: 1.5rem; margin-bottom: 0.8rem; }
+.cta-item p { color: var(--muted); font-size: 0.95rem; line-height: 1.6; margin-bottom: 1.5rem; }
+@media (max-width: 900px) {
+  .page-hero { grid-template-columns: 1fr; padding: 7rem 1.5rem 3rem; gap: 2.5rem; }
+  .story-section { grid-template-columns: 1fr; padding: 2rem 1.5rem 3rem; gap: 2.5rem; }
+  .stats-bar { flex-wrap: wrap; gap: 2.5rem; padding: 2.5rem 1.5rem; }
+  .about-cta { grid-template-columns: 1fr; }
+  .cta-item { border-right: none; border-bottom: 1px solid var(--warm); padding: 2rem 1.5rem; }
+}
+{% endblock %}
+{% block content %}
+<div class="page-hero">
+  <div>
+    <div class="page-tag">✦ Biz haqimizda</div>
+    <h1>Fikrlar<br/>ulashish —<br/>bu <em>san'at</em></h1>
+    <p>MyBlog 2021-yildan beri O'zbekistonda texnologiya, hayot va ijod haqida chuqur maqolalar e'lon qilib kelmoqda.</p>
+  </div>
+  <div class="author-card">
+    <div class="author-big-avatar">✍️</div>
+    <h3>Alisher Karimov</h3>
+    <div class="role">Asoschisi & Bosh muharrir</div>
+    <p>Texnologiya va ijod kesishmasida yashaydi. 10 yillik jurnalistika tajribasi.</p>
+    <div class="author-stats">
+      <div class="stat"><strong>{{ total_posts }}</strong><span>Maqola</span></div>
+      <div class="stat"><strong>{{ total_subscribers }}</strong><span>Obunachi</span></div>
+      <div class="stat"><strong>{{ total_views }}</strong><span>Ko'rishlar</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="story-section fade-up">
+  <div class="story">
+    <h2>Bizning hikoyamiz</h2>
+    <p>MyBlog 2021-yili Toshkentda, kichik xonada, bir laptop va katta orzu bilan boshlandi. Maqsad oddiy edi: o'zbekcha tilida chuqur, sifatli va ilhomli maqolalar yozish.</p>
+    <p>Bugun MyBlog O'zbekistonning yetakchi blog platformalaridan biriga aylanib ulgurdi. Har haftada yangi maqolalar chiqqanda minglab kishi kutib o'tiradi.</p>
+    <p>Biz hali ham o'sha kichik xonadamiz. Lekin ruh o'sha-o'sha: <em>har bir so'z qadrli.</em></p>
+  </div>
+  <div class="values">
+    <h3>Qadriyatlarimiz</h3>
+    <div class="value-item"><div class="value-icon">🎯</div><div><h4>Sifat ustidan miqdor</h4><p>Kamroq, lekin yaxshi maqolalar yozamiz.</p></div></div>
+    <div class="value-item"><div class="value-icon">🌱</div><div><h4>Original fikr</h4><p>Nusxa ko'chirmaymiz, o'zimiz o'ylaymiz.</p></div></div>
+    <div class="value-item"><div class="value-icon">🤝</div><div><h4>Hamjamiyat</h4><p>O'quvchilarimiz bilan dialog quramiz.</p></div></div>
+    <div class="value-item"><div class="value-icon">🔍</div><div><h4>Halollik</h4><p>Reklama ta'sirida yozmaymiz.</p></div></div>
+  </div>
+</div>
+
+<div class="stats-bar">
+  <div class="big-stat"><strong>{{ total_posts }}+</strong><span>Maqola</span></div>
+  <div class="big-stat"><strong>{{ total_views }}+</strong><span>Ko'rishlar</span></div>
+  <div class="big-stat"><strong>{{ total_subscribers }}+</strong><span>Obunachilар</span></div>
+  <div class="big-stat"><strong>5+</strong><span>Yil tajriba</span></div>
+</div>
+
+<div class="about-cta">
+  <div class="cta-item">
+    <h3>Maqolalarimizni o'qing</h3>
+    <p>200 dan ortiq chuqur maqolalar sizni kutmoqda.</p>
+    <a href="{% url 'category_list' %}" class="btn">Maqolalarni ko'rish →</a>
+  </div>
+  <div class="cta-item">
+    <h3>Bog'laning biz bilan</h3>
+    <p>Hamkorlik yoki takliflar uchun bizga yozing.</p>
+    <a href="{% url 'contact' %}" class="btn btn-outline">Murojaat qilish →</a>
+  </div>
+</div>
+{% endblock %}

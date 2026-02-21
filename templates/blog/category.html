@@ -1,0 +1,119 @@
+{% extends 'blog/base.html' %}
+{% block title %}Kategoriyalar — MyBlog{% endblock %}
+
+{% block extra_css %}
+.page-header { padding: 9rem 4rem 3rem; border-bottom: 1px solid var(--warm); }
+.page-tag { display: inline-block; font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); border: 1px solid var(--accent); padding: 0.3rem 0.8rem; margin-bottom: 1.2rem; }
+.page-header h1 { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 4vw, 3rem); margin-bottom: 0.8rem; }
+.search-bar { display: flex; max-width: 500px; margin: 1.5rem 0 0; }
+.search-bar input { flex: 1; padding: 0.85rem 1.2rem; border: 1px solid var(--warm); background: var(--card); font-family: 'DM Sans', sans-serif; font-size: 0.95rem; outline: none; color: var(--ink); }
+.search-bar button { background: var(--ink); color: var(--cream); border: none; padding: 0.85rem 1.5rem; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; transition: background 0.2s; }
+.search-bar button:hover { background: var(--accent); }
+.cat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--warm); border-bottom: 1px solid var(--warm); }
+.cat-card { background: var(--cream); padding: 2.5rem; text-decoration: none; color: var(--ink); transition: background 0.2s; display: block; }
+.cat-card:hover, .cat-card.active { background: var(--ink); color: var(--cream); }
+.cat-emoji { font-size: 2.2rem; margin-bottom: 0.8rem; display: block; }
+.cat-card h3 { font-family: 'Playfair Display', serif; font-size: 1.15rem; margin-bottom: 0.3rem; }
+.cat-card p { font-size: 0.82rem; line-height: 1.4; margin-bottom: 0.6rem; opacity: 0.7; }
+.cat-count { font-size: 0.72rem; color: var(--accent); font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; }
+.posts-section { padding: 3.5rem 4rem; }
+.posts-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem; }
+.posts-header h2 { font-family: 'Playfair Display', serif; font-size: 1.5rem; }
+.posts-count { color: var(--muted); font-size: 0.88rem; }
+.posts-list { }
+.post-row { display: grid; grid-template-columns: 60px 1fr auto; gap: 1.5rem; align-items: center; padding: 1.4rem 0; border-bottom: 1px solid var(--warm); text-decoration: none; color: var(--ink); transition: padding-left 0.2s; }
+.post-row:hover { padding-left: 0.8rem; }
+.post-num { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--warm); font-weight: 700; text-align: center; }
+.post-info h3 { font-family: 'Playfair Display', serif; font-size: 1.08rem; margin-bottom: 0.3rem; }
+.post-info p { font-size: 0.84rem; color: var(--muted); }
+.post-meta-right { text-align: right; min-width: 100px; }
+.post-meta-right .date { font-size: 0.78rem; color: var(--muted); margin-bottom: 0.3rem; }
+.post-meta-right .read { font-size: 0.78rem; color: var(--accent); font-weight: 500; }
+.empty-state { padding: 4rem 0; text-align: center; color: var(--muted); }
+.empty-state p { font-size: 1.1rem; margin-bottom: 1rem; }
+.pagination { display: flex; justify-content: center; gap: 0.4rem; padding: 2.5rem 0 0; }
+.page-btn { width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--warm); background: var(--card); font-size: 0.85rem; text-decoration: none; color: var(--ink); transition: all 0.2s; }
+.page-btn:hover, .page-btn.active { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+@media (max-width: 900px) {
+  .page-header { padding: 7rem 1.5rem 2rem; }
+  .cat-grid { grid-template-columns: repeat(2, 1fr); }
+  .posts-section { padding: 2.5rem 1.5rem; }
+  .post-row { grid-template-columns: 45px 1fr; }
+  .post-meta-right { display: none; }
+}
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-tag">✦ {{ page_obj.paginator.count }} maqola</div>
+  <h1>{% if active_category %}{{ active_category.emoji }} {{ active_category.name }}{% else %}Barcha kategoriyalar{% endif %}</h1>
+  <p style="color:var(--muted); font-size:1rem;">Qiziqqan mavzuingizni tanlang</p>
+  <form class="search-bar" method="get">
+    {% if active_cat_slug %}<input type="hidden" name="cat" value="{{ active_cat_slug }}"/>{% endif %}
+    <input type="text" name="q" placeholder="Maqola qidiring..." value="{{ search_query }}"/>
+    <button type="submit">Qidirish</button>
+  </form>
+</div>
+
+<!-- CATEGORY CARDS -->
+<div class="cat-grid">
+  <a href="{% url 'category_list' %}" class="cat-card {% if not active_cat_slug %}active{% endif %}">
+    <span class="cat-emoji">📚</span>
+    <h3>Hammasi</h3>
+    <p>Barcha maqolalar</p>
+    <div class="cat-count">{{ page_obj.paginator.count }} maqola</div>
+  </a>
+  {% for cat in categories %}
+  <a href="{% url 'category_list' %}?cat={{ cat.slug }}" class="cat-card {% if active_cat_slug == cat.slug %}active{% endif %}">
+    <span class="cat-emoji">{{ cat.emoji }}</span>
+    <h3>{{ cat.name }}</h3>
+    <p>{{ cat.description|truncatewords:8 }}</p>
+    <div class="cat-count">{{ cat.post_count }} maqola</div>
+  </a>
+  {% endfor %}
+</div>
+
+<!-- POSTS -->
+<div class="posts-section">
+  <div class="posts-header">
+    <h2>{% if active_category %}{{ active_category.name }}{% elif search_query %}"{{ search_query }}" natijalari{% else %}Barcha maqolalar{% endif %}</h2>
+    <span class="posts-count">{{ page_obj.paginator.count }} ta maqola topildi</span>
+  </div>
+
+  <div class="posts-list fade-up">
+    {% for post in page_obj %}
+    <a href="{{ post.get_absolute_url }}" class="post-row">
+      <div class="post-num">{{ forloop.counter|stringformat:"02d" }}</div>
+      <div class="post-info">
+        <h3>{{ post.title }}</h3>
+        <p>{{ post.excerpt|truncatewords:15 }}</p>
+      </div>
+      <div class="post-meta-right">
+        <div class="date">{{ post.created_at|date:"d M Y" }}</div>
+        <div class="read">{{ post.read_time }} daqiqa</div>
+      </div>
+    </a>
+    {% empty %}
+    <div class="empty-state">
+      <p>😔 Maqola topilmadi</p>
+      <a href="{% url 'category_list' %}" class="btn">Hammasi ko'rish</a>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- PAGINATION -->
+  {% if page_obj.has_other_pages %}
+  <div class="pagination">
+    {% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}{% if active_cat_slug %}&cat={{ active_cat_slug }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}" class="page-btn">←</a>
+    {% endif %}
+    {% for num in page_obj.paginator.page_range %}
+    <a href="?page={{ num }}{% if active_cat_slug %}&cat={{ active_cat_slug }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}" class="page-btn {% if page_obj.number == num %}active{% endif %}">{{ num }}</a>
+    {% endfor %}
+    {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}{% if active_cat_slug %}&cat={{ active_cat_slug }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}" class="page-btn">→</a>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

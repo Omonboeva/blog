@@ -1,0 +1,143 @@
+{% extends 'blog/base.html' %}
+{% block title %}{{ action }} — MyBlog{% endblock %}
+
+{% block extra_css %}
+.form-wrap { max-width: 800px; margin: 0 auto; padding: 8rem 4rem 5rem; }
+.form-wrap h1 { font-family: 'Playfair Display', serif; font-size: 2rem; margin-bottom: 0.5rem; }
+.form-subtitle { color: var(--muted); font-size: 0.9rem; margin-bottom: 3rem; }
+
+.form-section { margin-bottom: 2rem; }
+.form-section-title { font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); border-bottom: 1px solid var(--warm); padding-bottom: 0.5rem; margin-bottom: 1.2rem; }
+
+.form-group { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 1.2rem; }
+.form-group label { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.form-group input[type="text"],
+.form-group input[type="file"],
+.form-group select,
+.form-group textarea {
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--warm);
+  background: var(--card);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.95rem;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.2s;
+  width: 100%;
+}
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus { border-color: var(--ink); }
+.form-group textarea { resize: vertical; min-height: 300px; line-height: 1.7; }
+.form-group select { appearance: none; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%237a6f62' d='M6 8L1 3h10z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 1rem center; padding-right: 2.5rem; }
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+
+.checkbox-group { display: flex; align-items: center; gap: 0.7rem; cursor: pointer; }
+.checkbox-group input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--ink); cursor: pointer; }
+.checkbox-group span { font-size: 0.9rem; color: var(--ink); }
+
+.form-hint { font-size: 0.78rem; color: var(--muted); margin-top: 0.2rem; }
+
+.form-actions { display: flex; gap: 1rem; align-items: center; padding-top: 1rem; border-top: 1px solid var(--warm); margin-top: 2rem; }
+.btn-cancel { padding: 0.85rem 1.8rem; font-size: 0.9rem; text-decoration: none; border: 1px solid var(--warm); color: var(--muted); transition: all 0.2s; font-family: 'DM Sans', sans-serif; }
+.btn-cancel:hover { border-color: var(--ink); color: var(--ink); }
+
+/* Agar cover image mavjud bo'lsa ko'rsatish */
+.current-image { margin-top: 0.5rem; display: flex; align-items: center; gap: 1rem; }
+.current-image img { width: 80px; height: 80px; object-fit: cover; border: 1px solid var(--warm); }
+.current-image span { font-size: 0.8rem; color: var(--muted); }
+
+@media (max-width: 900px) {
+  .form-wrap { padding: 7rem 1.5rem 3rem; }
+  .form-row { grid-template-columns: 1fr; }
+}
+{% endblock %}
+
+{% block content %}
+<div class="form-wrap">
+  <h1>{% if action == 'Yaratish' %}✍️{% else %}✏️{% endif %} Maqola {{ action }}</h1>
+  <p class="form-subtitle">
+    {% if action == 'Yaratish' %}Yangi maqola yozing va o'quvchilar bilan ulashing.
+    {% else %}Maqolani tahrirlang va saqlang.{% endif %}
+  </p>
+
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <!-- ASOSIY MA'LUMOTLAR -->
+    <div class="form-section fade-up">
+      <div class="form-section-title">✦ Asosiy ma'lumotlar</div>
+
+      <div class="form-group">
+        <label>Sarlavha *</label>
+        {{ form.title }}
+        {% if form.title.errors %}<span class="form-hint" style="color:var(--accent);">{{ form.title.errors|join:", " }}</span>{% endif %}
+      </div>
+
+      <div class="form-group">
+        <label>Qisqa tavsif (excerpt)</label>
+        {{ form.excerpt }}
+        <span class="form-hint">Maqola ro'yxatida ko'rinadigan qisqa matn.</span>
+        {% if form.excerpt.errors %}<span class="form-hint" style="color:var(--accent);">{{ form.excerpt.errors|join:", " }}</span>{% endif %}
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Kategoriya</label>
+          {{ form.category }}
+          {% if form.category.errors %}<span class="form-hint" style="color:var(--accent);">{{ form.category.errors|join:", " }}</span>{% endif %}
+        </div>
+        <div class="form-group">
+          <label>Emoji (muqova)</label>
+          {{ form.cover_emoji }}
+          <span class="form-hint">Masalan: 📝 🚀 💡 🎨</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- KONTENT -->
+    <div class="form-section fade-up">
+      <div class="form-section-title">✦ Maqola matni</div>
+      <div class="form-group">
+        <label>Kontent *</label>
+        {{ form.content }}
+        {% if form.content.errors %}<span class="form-hint" style="color:var(--accent);">{{ form.content.errors|join:", " }}</span>{% endif %}
+      </div>
+    </div>
+
+    <!-- SOZLAMALAR -->
+    <div class="form-section fade-up">
+      <div class="form-section-title">✦ Sozlamalar</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="checkbox-group">
+            {{ form.published }}
+            <span>Nashr qilish</span>
+          </label>
+          <span class="form-hint">Belgilansa maqola ommaga ko'rinadi.</span>
+        </div>
+        <div class="form-group">
+          <label class="checkbox-group">
+            {{ form.featured }}
+            <span>Featured (tanlangan)</span>
+          </label>
+          <span class="form-hint">Bosh sahifada featured sifatida ko'rsatish.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- AMALLAR -->
+    <div class="form-actions fade-up">
+      <button type="submit" class="btn">
+        {% if action == 'Yaratish' %}Maqola yaratish →{% else %}Saqlash →{% endif %}
+      </button>
+      <a href="{% url 'dashboard' %}" class="btn-cancel">Bekor qilish</a>
+      {% if post %}
+      <a href="{{ post.get_absolute_url }}" class="btn-cancel" style="margin-left:auto;">Ko'rish ↗</a>
+      {% endif %}
+    </div>
+
+  </form>
+</div>
+{% endblock %}

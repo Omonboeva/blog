@@ -1,0 +1,282 @@
+{% extends 'blog/base.html' %}
+{% block title %}{{ post.title }} — MyBlog{% endblock %}
+
+{% block extra_css %}
+.progress-bar { position: fixed; top: 0; left: 0; height: 3px; background: var(--accent); z-index: 200; width: 0%; transition: width 0.1s; }
+.post-hero { padding: 9rem 4rem 4rem; max-width: 860px; margin: 0 auto; animation: fadeUp 0.8s ease both; }
+@keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:none; } }
+.breadcrumb { display: flex; gap: 0.5rem; align-items: center; margin-bottom: 2rem; }
+.breadcrumb a { text-decoration: none; color: var(--muted); font-size: 0.85rem; }
+.breadcrumb a:hover { color: var(--accent); }
+.breadcrumb span { color: var(--muted); font-size: 0.85rem; }
+.post-cat-badge { display: inline-block; font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); border: 1px solid var(--accent); padding: 0.3rem 0.8rem; margin-bottom: 1.2rem; text-decoration: none; }
+.post-hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1.2; margin-bottom: 1.5rem; }
+.post-hero h1 em { font-style: italic; color: var(--accent); }
+.post-meta-bar { display: flex; align-items: center; gap: 2rem; padding: 1.2rem 0; border-top: 1px solid var(--warm); border-bottom: 1px solid var(--warm); margin-bottom: 3rem; flex-wrap: wrap; }
+.author { display: flex; align-items: center; gap: 0.8rem; }
+.author-avatar { width: 42px; height: 42px; border-radius: 50%; background: var(--ink); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; }
+.author-name { font-weight: 500; font-size: 0.9rem; }
+.author-role { font-size: 0.78rem; color: var(--muted); }
+.meta-divider { width: 1px; height: 36px; background: var(--warm); }
+.meta-info { font-size: 0.82rem; color: var(--muted); }
+.meta-info strong { color: var(--ink); display: block; font-size: 0.88rem; }
+.cover-img { max-width: 860px; margin: 0 auto 0; height: 380px; background: var(--warm); display: flex; align-items: center; justify-content: center; font-size: 6rem; }
+.article-wrap { display: grid; grid-template-columns: 1fr 250px; gap: 5rem; max-width: 1080px; margin: 0 auto; padding: 4rem 4rem 5rem; }
+article p { font-size: 1.06rem; line-height: 1.85; color: #2d2416; margin-bottom: 1.5rem; }
+article h2 { font-family: 'Playfair Display', serif; font-size: 1.7rem; margin: 2.5rem 0 1rem; }
+article h3 { font-family: 'Playfair Display', serif; font-size: 1.25rem; margin: 2rem 0 0.8rem; }
+article blockquote { border-left: 3px solid var(--accent); padding: 1rem 1.5rem; margin: 2rem 0; background: var(--card); font-family: 'Playfair Display', serif; font-style: italic; font-size: 1.1rem; line-height: 1.6; }
+article ul, article ol { margin: 1rem 0 1.5rem 1.5rem; }
+article li { font-size: 1.02rem; line-height: 1.7; margin-bottom: 0.4rem; }
+.tags-section { margin: 2.5rem 0; padding: 1.5rem 0; border-top: 1px solid var(--warm); }
+.tags-section h4 { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.8rem; }
+.tags { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.share-section { margin-bottom: 2.5rem; }
+.share-section h4 { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.8rem; }
+.share-btns { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+.share-btn { padding: 0.5rem 1rem; border: 1px solid var(--warm); font-size: 0.82rem; background: var(--card); cursor: pointer; transition: all 0.2s; font-family: 'DM Sans', sans-serif; }
+.share-btn:hover { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+/* WISHLIST tugmasi */
+.wishlist-btn { padding: 0.5rem 1.1rem; border: 1px solid var(--warm); font-size: 0.82rem; background: var(--card); cursor: pointer; transition: all 0.2s; font-family: 'DM Sans', sans-serif; display: inline-flex; align-items: center; gap: 0.4rem; }
+.wishlist-btn.saved { border-color: var(--accent); color: var(--accent); background: var(--card); }
+.wishlist-btn:hover { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+.wishlist-btn.saved:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+.post-sidebar { }
+.sticky-sidebar { position: sticky; top: 6rem; }
+.sidebar-widget { margin-bottom: 2.5rem; }
+.sidebar-widget h3 { font-family: 'Playfair Display', serif; font-size: 1.1rem; margin-bottom: 1rem; padding-bottom: 0.6rem; border-bottom: 2px solid var(--accent); }
+.toc-link { display: block; font-size: 0.85rem; color: var(--muted); text-decoration: none; padding: 0.35rem 0; transition: all 0.2s; }
+.toc-link:hover { color: var(--accent); padding-left: 0.4rem; }
+.related-post { display: flex; gap: 0.8rem; margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--warm); text-decoration: none; color: var(--ink); }
+.related-post:last-child { border-bottom: none; }
+.related-emoji { font-size: 1.5rem; }
+.related-post h4 { font-size: 0.85rem; line-height: 1.4; margin-bottom: 0.2rem; }
+.related-post span { font-size: 0.75rem; color: var(--muted); }
+.comments-section { max-width: 680px; margin: 0 auto; padding: 0 4rem 5rem; }
+.comments-section h2 { font-family: 'Playfair Display', serif; font-size: 1.8rem; margin-bottom: 2rem; }
+.comment { display: flex; gap: 1rem; margin-bottom: 2rem; padding-bottom: 2rem; border-bottom: 1px solid var(--warm); }
+.comment-avatar { width: 42px; height: 42px; border-radius: 50%; background: var(--warm); display: flex; align-items: center; justify-content: center; font-weight: bold; color: var(--ink); flex-shrink: 0; }
+.comment-name { font-weight: 500; font-size: 0.9rem; margin-bottom: 0.2rem; }
+.comment-date { font-size: 0.75rem; color: var(--muted); margin-bottom: 0.6rem; }
+.comment p { font-size: 0.95rem; line-height: 1.6; margin: 0; }
+.comment-form h3 { font-family: 'Playfair Display', serif; font-size: 1.3rem; margin-bottom: 1.5rem; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.form-group { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 1rem; }
+.form-group label { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.form-group input, .form-group textarea { padding: 0.85rem 1rem; border: 1px solid var(--warm); background: var(--cream); font-family: 'DM Sans', sans-serif; font-size: 0.95rem; outline: none; transition: border-color 0.2s; color: var(--ink); }
+.form-group input:focus, .form-group textarea:focus { border-color: var(--ink); }
+.form-group textarea { resize: vertical; min-height: 120px; }
+.post-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--warm); border-top: 1px solid var(--warm); }
+.post-nav-item { background: var(--cream); padding: 2rem 4rem; text-decoration: none; color: var(--ink); transition: background 0.2s; display: block; }
+.post-nav-item:hover { background: var(--card); }
+.post-nav-item.next { text-align: right; }
+.post-nav-label { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.5rem; }
+.post-nav-title { font-family: 'Playfair Display', serif; font-size: 1rem; }
+@media (max-width: 900px) {
+  .post-hero { padding: 7rem 1.5rem 2rem; }
+  .cover-img { height: 220px; font-size: 4rem; }
+  .article-wrap { grid-template-columns: 1fr; gap: 2rem; padding: 2rem 1.5rem; }
+  .post-sidebar { display: none; }
+  .comments-section { padding: 0 1.5rem 3rem; }
+  .form-row { grid-template-columns: 1fr; }
+  .post-nav { grid-template-columns: 1fr; }
+  .post-nav-item { padding: 1.5rem; }
+  .post-nav-item.next { text-align: left; }
+}
+{% endblock %}
+
+{% block content %}
+<div class="progress-bar" id="progressBar"></div>
+
+<div class="post-hero">
+  <div class="breadcrumb">
+    <a href="{% url 'index' %}">Bosh sahifa</a>
+    <span>›</span>
+    {% if post.category %}<a href="{% url 'category_list' %}?cat={{ post.category.slug }}">{{ post.category.name }}</a><span>›</span>{% endif %}
+    <span>{{ post.title|truncatewords:6 }}</span>
+  </div>
+  {% if post.category %}
+  <a href="{% url 'category_list' %}?cat={{ post.category.slug }}" class="post-cat-badge">{{ post.category.name }}</a>
+  {% endif %}
+  <h1>{{ post.title }}</h1>
+
+  <div class="post-meta-bar">
+    <div class="author">
+      <div class="author-avatar">👤</div>
+      <div>
+        <div class="author-name">{{ post.author.get_full_name|default:post.author.username }}</div>
+        <div class="author-role">Muallif</div>
+      </div>
+    </div>
+    <div class="meta-divider"></div>
+    <div class="meta-info"><strong>{{ post.created_at|date:"d M Y" }}</strong>Sana</div>
+    <div class="meta-divider"></div>
+    <div class="meta-info"><strong>{{ post.read_time }} daqiqa</strong>O'qish vaqti</div>
+    <div class="meta-divider"></div>
+    <div class="meta-info"><strong>{{ post.views }}</strong>Ko'rishlar</div>
+    <div class="meta-divider"></div>
+    <div class="meta-info"><strong>{{ post.comment_count }}</strong>Izohlar</div>
+
+    <!-- ── WISHLIST TUGMASI ── -->
+    {% if user.is_authenticated %}
+    <div class="meta-divider"></div>
+    <form method="post" action="{% url 'wishlist_toggle' post.slug %}" style="margin:0;">
+      {% csrf_token %}
+      <button type="submit" class="wishlist-btn {% if is_wishlisted %}saved{% endif %}">
+        {% if is_wishlisted %}🔖 Saqlangan{% else %}🔖 Saqlash{% endif %}
+      </button>
+    </form>
+    {% endif %}
+    <!-- ── / WISHLIST ── -->
+
+  </div>
+</div>
+
+<div class="cover-img" style="padding: 0 4rem;">{{ post.cover_emoji }}</div>
+
+<div class="article-wrap">
+  <article>
+    {{ post.content|linebreaks }}
+
+    <div class="share-section">
+      <h4>Maqolani ulashing</h4>
+      <div class="share-btns">
+        <button class="share-btn" onclick="sharePost('telegram')">✈ Telegram</button>
+        <button class="share-btn" onclick="sharePost('twitter')">✗ Twitter/X</button>
+        <button class="share-btn" onclick="copyLink()">🔗 Link nusxalash</button>
+
+        <!-- Mobil uchun wishlist (sidebar yashirilganda) -->
+        {% if user.is_authenticated %}
+        <form method="post" action="{% url 'wishlist_toggle' post.slug %}" style="margin:0; display:none;" class="mobile-wl-form">
+          {% csrf_token %}
+          <button type="submit" class="share-btn {% if is_wishlisted %}saved{% endif %}" style="{% if is_wishlisted %}border-color:var(--accent);color:var(--accent);{% endif %}">
+            {% if is_wishlisted %}🔖 Saqlangan{% else %}🔖 Saqlash{% endif %}
+          </button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if post.category %}
+    <div class="tags-section">
+      <h4>Teglar</h4>
+      <div class="tags">
+        <a href="{% url 'category_list' %}?cat={{ post.category.slug }}" class="tag">{{ post.category.name }}</a>
+      </div>
+    </div>
+    {% endif %}
+  </article>
+
+  <aside class="post-sidebar">
+    <div class="sticky-sidebar">
+
+      <!-- WISHLIST — sidebar ichida ham -->
+      {% if user.is_authenticated %}
+      <div class="sidebar-widget">
+        <h3>Saqlash</h3>
+        <form method="post" action="{% url 'wishlist_toggle' post.slug %}">
+          {% csrf_token %}
+          <button type="submit" class="wishlist-btn {% if is_wishlisted %}saved{% endif %}" style="width:100%; justify-content:center;">
+            {% if is_wishlisted %}🔖 Wishlistdan olib tashlash{% else %}🔖 Wishlistga saqlash{% endif %}
+          </button>
+        </form>
+      </div>
+      {% endif %}
+
+      {% if related_posts %}
+      <div class="sidebar-widget">
+        <h3>O'xshash maqolalar</h3>
+        {% for rp in related_posts %}
+        <a href="{{ rp.get_absolute_url }}" class="related-post">
+          <div class="related-emoji">{{ rp.cover_emoji }}</div>
+          <div>
+            <h4>{{ rp.title|truncatewords:8 }}</h4>
+            <span>{{ rp.read_time }} daqiqa</span>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+    </div>
+  </aside>
+</div>
+
+<!-- COMMENTS -->
+<div class="comments-section">
+  <h2>Izohlar ({{ comments.count }})</h2>
+
+  {% for comment in comments %}
+  <div class="comment">
+    <div class="comment-avatar">{{ comment.name|first|upper }}</div>
+    <div>
+      <div class="comment-name">{{ comment.name }}</div>
+      <div class="comment-date">{{ comment.created_at|date:"d M Y" }}</div>
+      <p>{{ comment.content }}</p>
+    </div>
+  </div>
+  {% empty %}
+  <p style="color:var(--muted); margin-bottom: 2rem;">Hali izoh yo'q. Birinchi bo'ling!</p>
+  {% endfor %}
+
+  <div class="comment-form">
+    <h3>Izoh qoldiring</h3>
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-row">
+        <div class="form-group">
+          <label>Ism *</label>
+          <input type="text" name="name" placeholder="Ismingiz" required/>
+        </div>
+        <div class="form-group">
+          <label>Email *</label>
+          <input type="email" name="email" placeholder="Email" required/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Izoh *</label>
+        <textarea name="content" placeholder="Fikringizni yozing..." required></textarea>
+      </div>
+      <button type="submit" class="btn">Izoh yuborish →</button>
+    </form>
+  </div>
+</div>
+
+<!-- PREV/NEXT -->
+<div class="post-nav">
+  {% if prev_post %}
+  <a href="{{ prev_post.get_absolute_url }}" class="post-nav-item">
+    <div class="post-nav-label">← Oldingi maqola</div>
+    <div class="post-nav-title">{{ prev_post.title|truncatewords:8 }}</div>
+  </a>
+  {% else %}<div class="post-nav-item"></div>{% endif %}
+  {% if next_post %}
+  <a href="{{ next_post.get_absolute_url }}" class="post-nav-item next">
+    <div class="post-nav-label">Keyingi maqola →</div>
+    <div class="post-nav-title">{{ next_post.title|truncatewords:8 }}</div>
+  </a>
+  {% else %}<div class="post-nav-item"></div>{% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  window.addEventListener('scroll', () => {
+    const p = (window.scrollY / (document.body.scrollHeight - window.innerHeight)) * 100;
+    document.getElementById('progressBar').style.width = p + '%';
+  });
+  function sharePost(p) {
+    const url = location.href;
+    if (p === 'telegram') window.open('https://t.me/share/url?url=' + url);
+    if (p === 'twitter') window.open('https://twitter.com/intent/tweet?url=' + url);
+  }
+  function copyLink() {
+    navigator.clipboard.writeText(location.href).then(() => alert('Link nusxalandi!'));
+  }
+  // Mobil: 900px dan kichik bo'lsa wishlist form ko'rinadi
+  if (window.innerWidth <= 900) {
+    const mwl = document.querySelector('.mobile-wl-form');
+    if (mwl) mwl.style.display = 'block';
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,215 @@
+{% extends 'blog/base.html' %}
+{% block title %}Dashboard — MyBlog{% endblock %}
+
+{% block extra_css %}
+.dash-wrap { max-width: 1100px; margin: 0 auto; padding: 8rem 4rem 5rem; }
+.dash-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 3rem; }
+.dash-header h1 { font-family: 'Playfair Display', serif; font-size: 2rem; }
+.stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-bottom: 3rem; }
+.stat-card { background: var(--card); border: 1px solid var(--warm); padding: 1.8rem; }
+.stat-card strong { display: block; font-family: 'Playfair Display', serif; font-size: 2.5rem; margin-bottom: 0.3rem; }
+.stat-card span { font-size: 0.85rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.stat-card.accent { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+.stat-card.accent span { color: rgba(245,240,232,0.6); }
+.posts-table { width: 100%; border-collapse: collapse; }
+.posts-table th { text-align: left; font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); padding: 0.6rem 1rem; border-bottom: 2px solid var(--warm); }
+.posts-table td { padding: 1rem; border-bottom: 1px solid var(--warm); font-size: 0.92rem; vertical-align: middle; }
+.posts-table tr:hover td { background: var(--card); }
+.post-title-link { font-weight: 500; color: var(--ink); text-decoration: none; }
+.post-title-link:hover { color: var(--accent); }
+.status-badge { display: inline-block; padding: 0.2rem 0.7rem; font-size: 0.72rem; font-weight: 500; }
+.status-badge.published { background: #d4edda; color: #155724; }
+.status-badge.draft { background: var(--warm); color: var(--muted); }
+.actions { display: flex; gap: 0.5rem; }
+.action-btn { padding: 0.3rem 0.8rem; font-size: 0.78rem; text-decoration: none; border: 1px solid var(--warm); color: var(--ink); transition: all 0.2s; }
+.action-btn:hover { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+.action-btn.del { border-color: var(--accent); color: var(--accent); }
+.action-btn.del:hover { background: var(--accent); color: #fff; }
+.empty-msg { text-align: center; padding: 4rem 0; color: var(--muted); }
+
+/* ── PROFILE SECTION ── */
+.profile-section { display: flex; align-items: center; justify-content: space-between; gap: 2rem; background: var(--card); border: 1px solid var(--warm); padding: 2rem 2.5rem; margin-bottom: 3rem; }
+.profile-left { display: flex; align-items: center; gap: 1.5rem; }
+.profile-avatar { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 3px solid var(--warm); background: var(--warm); display: flex; align-items: center; justify-content: center; font-size: 2rem; overflow: hidden; }
+.profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.profile-info h2 { font-family: 'Playfair Display', serif; font-size: 1.3rem; margin-bottom: 0.2rem; }
+.profile-info p { font-size: 0.85rem; color: var(--muted); margin: 0; }
+.profile-right { display: flex; gap: 0.8rem; flex-wrap: wrap; }
+.profile-btn { padding: 0.45rem 1.1rem; font-size: 0.82rem; text-decoration: none; border: 1px solid var(--warm); color: var(--ink); transition: all 0.2s; white-space: nowrap; }
+.profile-btn:hover { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+.profile-btn.logout { border-color: var(--accent); color: var(--accent); }
+.profile-btn.logout:hover { background: var(--accent); color: #fff; }
+
+/* ── AUTH SECTION (faqat login qilinmagan foydalanuvchilar uchun) ── */
+.auth-section { display: flex; align-items: center; justify-content: space-between; gap: 2rem; background: var(--card); border: 1px solid var(--warm); padding: 2rem 2.5rem; margin-bottom: 3rem; }
+.auth-section p { color: var(--muted); font-size: 0.95rem; margin: 0; }
+.auth-btns { display: flex; gap: 0.8rem; }
+.auth-btn { padding: 0.5rem 1.3rem; font-size: 0.85rem; text-decoration: none; border: 1px solid var(--ink); color: var(--ink); transition: all 0.2s; }
+.auth-btn:hover { background: var(--ink); color: var(--cream); }
+.auth-btn.register { background: var(--ink); color: var(--cream); }
+.auth-btn.register:hover { opacity: 0.85; }
+
+/* ── WISHLIST SECTION ── */
+.wishlist-section { margin-bottom: 3rem; }
+.section-title { font-family: 'Playfair Display', serif; font-size: 1.4rem; margin-bottom: 1.2rem; display: flex; align-items: center; gap: 0.5rem; }
+.wishlist-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.2rem; }
+.wishlist-card { background: var(--card); border: 1px solid var(--warm); padding: 1.4rem; display: flex; flex-direction: column; gap: 0.6rem; transition: box-shadow 0.2s; }
+.wishlist-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.07); }
+.wishlist-card h4 { font-family: 'Playfair Display', serif; font-size: 1rem; margin: 0; }
+.wishlist-card h4 a { color: var(--ink); text-decoration: none; }
+.wishlist-card h4 a:hover { color: var(--accent); }
+.wishlist-card .wl-meta { font-size: 0.78rem; color: var(--muted); }
+.wishlist-card .wl-actions { display: flex; gap: 0.5rem; margin-top: 0.4rem; }
+.wl-btn { padding: 0.25rem 0.7rem; font-size: 0.75rem; text-decoration: none; border: 1px solid var(--warm); color: var(--ink); transition: all 0.2s; }
+.wl-btn:hover { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+.wl-btn.remove { border-color: var(--accent); color: var(--accent); }
+.wl-btn.remove:hover { background: var(--accent); color: #fff; }
+.wishlist-empty { color: var(--muted); font-size: 0.92rem; padding: 1.5rem 0; }
+
+@media (max-width: 900px) {
+  .dash-wrap { padding: 7rem 1.5rem 3rem; }
+  .stats-row { grid-template-columns: 1fr; }
+  .posts-table { font-size: 0.82rem; }
+  .actions { flex-direction: column; }
+  .profile-section { flex-direction: column; align-items: flex-start; }
+  .auth-section { flex-direction: column; align-items: flex-start; }
+  .wishlist-grid { grid-template-columns: 1fr; }
+}
+{% endblock %}
+
+{% block content %}
+<div class="dash-wrap">
+  <div class="dash-header">
+    <h1>📊 Dashboard</h1>
+    <a href="{% url 'post_create' %}" class="btn">+ Yangi maqola</a>
+  </div>
+
+  <!-- ── PROFILE yoki AUTH SECTION ── -->
+  {% if user.is_authenticated %}
+  <div class="profile-section fade-up">
+    <div class="profile-left">
+      <div class="profile-avatar">
+        {% if user.profile.avatar %}
+          <img src="{{ user.profile.avatar.url }}" alt="{{ user.username }}">
+        {% else %}
+          👤
+        {% endif %}
+      </div>
+      <div class="profile-info">
+        <h2>{{ user.get_full_name|default:user.username }}</h2>
+        <p>{{ user.email }}</p>
+        <p style="margin-top:0.3rem; font-size:0.78rem;">
+          A'zo bo'lgan: {{ user.date_joined|date:"d M Y" }}
+        </p>
+      </div>
+    </div>
+    <div class="profile-right">
+      <a href="{% url 'profile' %}" class="profile-btn">👤 Profil</a>
+      <a href="{% url 'profile_edit' %}" class="profile-btn">✏️ Tahrirlash</a>
+      <a href="{% url 'logout' %}" class="profile-btn logout">Chiqish</a>
+    </div>
+  </div>
+  {% else %}
+  <div class="auth-section fade-up">
+    <p>Barcha imkoniyatlardan foydalanish uchun tizimga kiring yoki ro'yxatdan o'ting.</p>
+    <div class="auth-btns">
+      <a href="{% url 'login' %}" class="auth-btn">Kirish</a>
+      <a href="{% url 'register' %}" class="auth-btn register">Ro'yxatdan o'tish</a>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- STATS -->
+  <div class="stats-row fade-up">
+    <div class="stat-card accent">
+      <strong>{{ total }}</strong>
+      <span>Jami maqolalar</span>
+    </div>
+    <div class="stat-card">
+      <strong>{{ published }}</strong>
+      <span>Nashr qilingan</span>
+    </div>
+    <div class="stat-card">
+      <strong>{{ drafts }}</strong>
+      <span>Qoralamalar</span>
+    </div>
+  </div>
+
+  <!-- ── WISHLIST SECTION ── -->
+{% if user.is_authenticated %}
+<div class="wishlist-section fade-up">
+  <div class="section-title">🔖 Wishlist</div>
+
+  {% if wishlist_posts %}
+    <div class="wishlist-grid">
+      {% for item in wishlist_posts %}
+        <div class="wishlist-card">
+          <h4>
+            <a href="{{ item.post.get_absolute_url }}">
+              {{ item.post.title|truncatewords:8 }}
+            </a>
+          </h4>
+
+          <div class="wl-meta">
+            {{ item.post.author.get_full_name|default:item.post.author.username }}
+            · {{ item.post.created_at|date:"d M Y" }}
+          </div>
+
+          <div class="wl-actions">
+            <a href="{{ item.post.get_absolute_url }}" class="wl-btn">O‘qish</a>
+            <a href="{% url 'wishlist_toggle' item.post.slug %}" class="wl-btn remove">
+              Olib tashlash
+            </a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="wishlist-empty">
+      Wishlistingiz hali bo‘sh. Maqolalarni o‘qib, yoqtirganlaringni saqlang! 🔖
+    </p>
+  {% endif %}
+</div>
+{% endif %}
+
+  <!-- TABLE -->
+  {% if posts %}
+  <table class="posts-table fade-up">
+    <thead>
+      <tr>
+        <th>Sarlavha</th>
+        <th>Muallif</th>
+        <th>Kategoriya</th>
+        <th>Holat</th>
+        <th>Ko'rishlar</th>
+        <th>Sana</th>
+        <th>Amallar</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for post in posts %}
+      <tr>
+        <td><a href="{{ post.get_absolute_url }}" class="post-title-link">{{ post.title|truncatewords:6 }}</a></td>
+        <td>{{ post.author.get_full_name|default:post.author.username }}</td>
+        <td>{% if post.category %}{{ post.category.name }}{% else %}—{% endif %}</td>
+        <td><span class="status-badge {% if post.published %}published{% else %}draft{% endif %}">{% if post.published %}Nashr{% else %}Qoralama{% endif %}</span></td>
+        <td>{{ post.views }}</td>
+        <td>{{ post.created_at|date:"d M Y" }}</td>
+        <td>
+          <div class="actions">
+            <a href="{% url 'post_edit' post.slug %}" class="action-btn">Tahrirlash</a>
+            <a href="{% url 'post_delete' post.slug %}" class="action-btn del">O'chirish</a>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-msg">
+    <p>Hali maqola yo'q.</p>
+    <a href="{% url 'post_create' %}" class="btn" style="margin-top:1rem;">Birinchi maqolani yozing →</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
